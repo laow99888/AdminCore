@@ -69,7 +69,7 @@ npm run dev
 | 层 | 技术 | 固定版本 |
 |---|---|---|
 | 运行时 | Python / Node.js / npm | 3.13.15 / 24.21.0 / 11.19.0 |
-| 后端 | Django LTS / DRF | 5.2.18 / 3.18.3 |
+| 后端 | Django LTS / DRF | 5.2.20 / 3.18.3 |
 | 前端 | Vue / TypeScript | 3.5.43 / 5.9.3 |
 | 构建 | Vite | 8.3.4 |
 | UI 库 | Element Plus | 2.14.7 |

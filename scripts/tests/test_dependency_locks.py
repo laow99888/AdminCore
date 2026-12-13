@@ -29,6 +29,14 @@ def mutate(root, path, callback):
     target.write_text(json.dumps(content), encoding='utf-8')
 
 
+def drift_django_pin(target):
+    content = target.read_text(encoding='utf-8')
+    match = module.re.search(r'(?im)^django==(\d+)\.(\d+)\.(\d+)', content)
+    assert match is not None, f'Django pin is missing from {target}'
+    start, end = match.span(3)
+    target.write_text(content[:start] + str(int(match[3]) + 1) + content[end:], encoding='utf-8')
+
+
 def test_real_project_locks():
     assert module.check()['passed']
 
@@ -73,7 +81,7 @@ def test_reject_missing_or_invalid_hash(line):
 
 def test_direct_python_drift(copied):
     target = copied / 'backend/requirements.txt'
-    target.write_text(target.read_text(encoding='utf-8').replace('Django==5.2.18', 'Django==5.2.19'), encoding='utf-8')
+    drift_django_pin(target)
     with pytest.raises(ValueError, match='哈希锁不一致'):
         module.check(copied)
 
@@ -94,7 +102,7 @@ def test_development_direct_drift(copied):
 
 def test_development_lock_cannot_drift_from_production(copied):
     target = copied / 'backend/requirements.dev.lock'
-    target.write_text(target.read_text(encoding='utf-8').replace('django==5.2.18', 'django==5.2.19'), encoding='utf-8')
+    drift_django_pin(target)
     with pytest.raises(ValueError, match='完整包含同版本生产依赖'):
         module.check(copied)
 
@@ -134,14 +142,14 @@ def test_runtime_drift(copied):
 
 def test_minimal_direct_drift(copied):
     target = copied / 'backend/requirements.minimal.txt'
-    target.write_text(target.read_text(encoding='utf-8').replace('Django==5.2.18', 'Django==5.2.19'), encoding='utf-8')
+    drift_django_pin(target)
     with pytest.raises(ValueError, match='完整清单同版本'):
         module.check(copied)
 
 
 def test_minimal_lock_drift(copied):
     target = copied / 'backend/requirements.minimal.lock'
-    target.write_text(target.read_text(encoding='utf-8').replace('django==5.2.18', 'django==5.2.19'), encoding='utf-8')
+    drift_django_pin(target)
     with pytest.raises(ValueError, match='精简直接依赖与哈希锁不一致'):
         module.check(copied)
 
