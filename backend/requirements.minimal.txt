@@ -1,6 +1,6 @@
 # 精简生产镜像；保留认证图片、全部迁移及核心可靠事件所需依赖。
 # 版本必须与 requirements.txt 一致；哈希锁按文档使用完整锁作约束生成。
-Django==5.2.18
+Django==5.2.20
 djangorestframework==3.18.3
 django-cors-headers==4.9.0
 djangorestframework-simplejwt==5.5.1
